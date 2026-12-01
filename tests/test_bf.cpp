@@ -1,4 +1,5 @@
 // microjit tests - Brainfuck JIT behavior.
+// (x86-64 only: executing machine code requires an x86-64 CPU.)
 // Copyright (c) 2026 sohumor. SPDX-License-Identifier: MIT
 
 #include "bfjit.hpp"
@@ -8,6 +9,8 @@
 #include <vector>
 
 #include "tiny_test.hpp"
+
+#if defined(__x86_64__) || defined(_M_X64)
 
 using microjit::BfCtx;
 using microjit::BfFn;
@@ -135,3 +138,4 @@ TEST(bf_tape_reuses_region) {
   Harness h2;
   EXPECT_STREQ(h2.run("++++++++++."), "\x0A");
 }
+#endif  // x86-64

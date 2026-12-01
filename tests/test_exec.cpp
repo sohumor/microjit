@@ -1,4 +1,5 @@
 // microjit tests - execute generated code and verify behavior.
+// (x86-64 only: executing machine code requires an x86-64 CPU.)
 // Copyright (c) 2026 sohumor. SPDX-License-Identifier: MIT
 
 #include "microjit/x64.hpp"
@@ -7,6 +8,8 @@
 #include <functional>
 
 #include "tiny_test.hpp"
+
+#if defined(__x86_64__) || defined(_M_X64)
 
 using microjit::Assembler;
 using microjit::Cc;
@@ -207,3 +210,4 @@ TEST(exec_preserves_callee_saved_registers) {
   EXPECT_EQ(outer(busy_good), want);
   EXPECT_TRUE(outer(busy_bad) != want);
 }
+#endif  // x86-64

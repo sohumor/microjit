@@ -47,7 +47,8 @@ if(MICROJIT_BUILD_TESTS)
   endif()
   add_test(NAME microjit-tests COMMAND microjit-tests)
 
-  if(MICROJIT_BUILD_EXAMPLES)
+  if(MICROJIT_BUILD_EXAMPLES AND
+     (CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64|amd64"))
     add_test(NAME bfjit-hello
       COMMAND bfjit ${CMAKE_CURRENT_SOURCE_DIR}/examples/hello.bf)
     set_tests_properties(bfjit-hello PROPERTIES

@@ -97,11 +97,17 @@ On Windows with a standalone LLVM install,
 
 ## Platform support
 
+Executing generated code requires an x86-64 CPU. The assembler itself is
+architecture-neutral (it just encodes bytes), but `ExecRegion` only runs on:
+
 | platform | executable memory |
 | :--- | :--- |
 | Windows x64 | `VirtualAlloc(PAGE_EXECUTE_READWRITE)` |
 | Linux x64 | `mmap(PROT_READ\|PROT_WRITE\|PROT_EXEC)` |
 | macOS x64 | `mmap(PROT_READ\|PROT_WRITE\|PROT_EXEC)` |
+
+On other architectures (e.g. Apple Silicon) the encoding tests still run, but
+the execution tests are compiled out.
 
 Calling-convention note: the library itself is ABI-neutral — it emits exactly
 the bytes you ask for. The Brainfuck example uses `#ifdef _WIN32` only to pick

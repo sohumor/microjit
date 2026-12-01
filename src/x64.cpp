@@ -26,8 +26,18 @@ ExecRegion::ExecRegion(size_t size) {
       VirtualAlloc(nullptr, size, MEM_COMMIT | MEM_RESERVE,
                    PAGE_EXECUTE_READWRITE));
 #else
-  void* p = mmap(nullptr, size, PROT_READ | PROT_WRITE | PROT_EXEC,
-                 MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+  void* p = MAP_FAILED;
+#if defined(__APPLE__)
+  // Apple Silicon enforces W^X: RWX mappings require MAP_JIT.
+  p = mmap(nullptr, size, PROT_READ | PROT_WRITE | PROT_EXEC,
+           MAP_PRIVATE | MAP_ANONYMOUS | MAP_JIT, -1, 0);
+  if (p == MAP_FAILED)
+    p = mmap(nullptr, size, PROT_READ | PROT_WRITE | PROT_EXEC,
+             MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+#else
+  p = mmap(nullptr, size, PROT_READ | PROT_WRITE | PROT_EXEC,
+           MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+#endif
   if (p != MAP_FAILED) base_ = static_cast<uint8_t*>(p);
 #endif
   if (base_ != nullptr) size_ = size;
